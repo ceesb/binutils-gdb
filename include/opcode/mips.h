@@ -233,7 +233,13 @@ enum mips_reg_operand_type {
   OP_REG_MSA,
 
   /* MSA control registers $0-$31.  */
-  OP_REG_MSA_CTRL
+  OP_REG_MSA_CTRL,
+
+  /* Ingenic MXU2 vector registers $vr0-$vr31 (128-bit).  */
+  OP_REG_MXU128,
+
+  /* Ingenic MXU2 control registers.  */
+  OP_REG_MXU128_CR
 };
 
 /* Base class for all operands.  */
@@ -1065,6 +1071,8 @@ static const unsigned int mips_isa_table[] = {
 /* The Enhanced VA Scheme (EVA) extension has instructions which are
    only valid for the R6 ISA.  */
 #define ASE_EVA_R6		0x02000000
+/* Ingenic MXU2 128-bit SIMD (XBurst1/XBurst2 COP2).  */
+#define ASE_MXU128		0x04000000
 
 /* MIPS ISA defines, use instead of hardcoding ISA level.  */
 
