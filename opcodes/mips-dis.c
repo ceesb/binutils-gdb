@@ -1036,6 +1036,12 @@ parse_mips_ase_option (const char *option)
       return true;
     }
 
+  if (startswith (option, "mxu2"))
+    {
+      mips_ase |= ASE_MXU128;
+      return true;
+    }
+
   return false;
 }
 
@@ -1284,6 +1290,14 @@ print_reg (struct disassemble_info *info, const struct mips_opcode *opcode,
     case OP_REG_MSA_CTRL:
       infprintf (info->stream, dis_style_register, "%s",
 		 msa_control_names[regno]);
+      break;
+
+    case OP_REG_MXU128:
+      infprintf (info->stream, dis_style_register, "$vr%d", regno);
+      break;
+
+    case OP_REG_MXU128_CR:
+      infprintf (info->stream, dis_style_register, "$%d", regno);
       break;
 
     }
@@ -2001,7 +2015,7 @@ print_insn_args (struct disassemble_info *info,
 	      print_insn_arg (info, &state, opcode, operand, base_pc,
 			      mips_extract_operand (operand, insn));
 	    }
-	  if (*s == 'm' || *s == '+' || *s == '-')
+	  if (*s == 'm' || *s == '+' || *s == '-' || *s == '=')
 	    ++s;
 	  break;
 	}
@@ -2795,6 +2809,10 @@ static struct
 		  MIPS_OPTION_ARG_NONE },
   { "loongson-ext2",
 		  N_("Recognize the Loongson EXTensions R2 (EXT2) "
+		     " instructions.\n"),
+		  MIPS_OPTION_ARG_NONE },
+  { "mxu2",
+		  N_("Recognize Ingenic MXU2 128-bit SIMD"
 		     " instructions.\n"),
 		  MIPS_OPTION_ARG_NONE },
   { "gpr-names=", N_("Print GPR names according to specified ABI.\n\

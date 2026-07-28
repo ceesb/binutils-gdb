@@ -1584,6 +1584,8 @@ enum options
     OPTION_NO_LOONGSON_EXT,
     OPTION_LOONGSON_EXT2,
     OPTION_NO_LOONGSON_EXT2,
+    OPTION_MXU128,
+    OPTION_NO_MXU128,
     OPTION_END_OF_ENUM
   };
 
@@ -1652,6 +1654,8 @@ const struct option md_longopts[] =
   {"mno-loongson-ext", no_argument, NULL, OPTION_NO_LOONGSON_EXT},
   {"mloongson-ext2", no_argument, NULL, OPTION_LOONGSON_EXT2},
   {"mno-loongson-ext2", no_argument, NULL, OPTION_NO_LOONGSON_EXT2},
+  {"mmxu2", no_argument, NULL, OPTION_MXU128},
+  {"mno-mxu2", no_argument, NULL, OPTION_NO_MXU128},
 
   /* Old-style architecture options.  Don't add more of these.  */
   {"m4650", no_argument, NULL, OPTION_M4650},
@@ -1871,6 +1875,11 @@ static const struct mips_ase mips_ases[] = {
 
   { "loongson-ext2", ASE_LOONGSON_EXT | ASE_LOONGSON_EXT2, 0,
     OPTION_LOONGSON_EXT2, OPTION_NO_LOONGSON_EXT2,
+    0, 0, -1, -1,
+    -1 },
+
+  { "mxu2", ASE_MXU128, 0,
+    OPTION_MXU128, OPTION_NO_MXU128,
     0, 0, -1, -1,
     -1 },
 };
@@ -2706,6 +2715,7 @@ struct regname {
 #define RTYPE_R5900_R	0x0200000
 #define RTYPE_R5900_ACC	0x0400000
 #define RTYPE_MSA	0x0800000
+#define RTYPE_MXU128	0x1000000
 #define RWARN		0x8000000
 
 #define GENERIC_REGISTER_NUMBERS \
@@ -3827,7 +3837,8 @@ validate_mips_insn (const struct mips_opcode *opcode,
 	      used_bits &= ~0x6000;
 	  }
 	/* Skip prefix characters.  */
-	if (decode_operand && (*s == '+' || *s == 'm' || *s == '-'))
+	if (decode_operand && (*s == '+' || *s == 'm' || *s == '-'
+	    || *s == '='))
 	  ++s;
 	opno += 1;
 	break;
@@ -4086,6 +4097,11 @@ md_begin (void)
       sprintf (regname, "$w%d", i);
       symbol_table_insert (symbol_new (regname, reg_section,
 				       &zero_address_frag, RTYPE_MSA | i));
+
+      /* MXU2 register.  */
+      sprintf (regname, "$vr%d", i);
+      symbol_table_insert (symbol_new (regname, reg_section,
+				       &zero_address_frag, RTYPE_MXU128 | i));
     }
 
   obstack_init (&mips_operand_tokens);
@@ -5374,6 +5390,8 @@ convert_reg_type (const struct mips_opcode *opcode,
     case OP_REG_CONTROL:
       if (opcode->name[strlen (opcode->name) - 1] == '0')
 	return RTYPE_NUM | RTYPE_CP0;
+      if (opcode->name[strlen (opcode->name) - 1] == '2')
+	return RTYPE_NUM | RTYPE_MXU128;
       return RTYPE_NUM;
 
     case OP_REG_HW:
@@ -5401,6 +5419,12 @@ convert_reg_type (const struct mips_opcode *opcode,
       return RTYPE_MSA;
 
     case OP_REG_MSA_CTRL:
+      return RTYPE_NUM;
+
+    case OP_REG_MXU128:
+      return RTYPE_MXU128;
+
+    case OP_REG_MXU128_CR:
       return RTYPE_NUM;
     }
   abort ();
@@ -8772,7 +8796,7 @@ match_insn (struct mips_cl_insn *insn, const struct mips_opcode *opcode,
 	abort ();
 
       /* Skip prefixes.  */
-      if (*args == '+' || *args == 'm' || *args == '-')
+      if (*args == '+' || *args == 'm' || *args == '-' || *args == '=')
 	args++;
 
       if (mips_optional_operand_p (operand)
@@ -9485,7 +9509,7 @@ macro_build (expressionS *ep, const char *name, const char *fmt, ...)
 	    uval |= (uval << 5);
 	  insn_insert_operand (&insn, operand, uval);
 
-	  if (*fmt == '+' || *fmt == 'm' || *fmt == '-')
+	  if (*fmt == '+' || *fmt == 'm' || *fmt == '-' || *fmt == '=')
 	    ++fmt;
 	  break;
 	}
@@ -20766,6 +20790,9 @@ MIPS options:\n\
   fprintf (stream, _("\
 -mloongson-ext2		generate Loongson EXTensions R2 (EXT2) instructions\n\
 -mno-loongson-ext2	do not generate Loongson EXTensions R2 Instructions\n"));
+  fprintf (stream, _("\
+-mmxu2			generate Ingenic MXU2 128-bit SIMD instructions\n\
+-mno-mxu2		do not generate Ingenic MXU2 instructions\n"));
   fprintf (stream, _("\
 -minsn32		only generate 32-bit microMIPS instructions\n\
 -mno-insn32		generate all microMIPS instructions\n"));
