@@ -20465,6 +20465,10 @@ static const struct mips_cpu_info mips_cpu_info_table[] =
   { "4kem",           0, 0,			ISA_MIPS32R2, CPU_MIPS32R2 },
   { "4kep",           0, 0,			ISA_MIPS32R2, CPU_MIPS32R2 },
   { "4ksd",           0, ASE_SMARTMIPS,		ISA_MIPS32R2, CPU_MIPS32R2 },
+  /* Ingenic XBurst1 implements the base MIPS32r2 ISA.  MXU2 remains an
+     explicitly selected ASE rather than an implication of the CPU name.  */
+  { "xburst",         0, 0,			ISA_MIPS32R2, CPU_MIPS32R2 },
+  { "xburst1",        0, 0,			ISA_MIPS32R2, CPU_MIPS32R2 },
   { "m4k",            0, 0,			ISA_MIPS32R2, CPU_MIPS32R2 },
   { "m4kp",           0, 0,			ISA_MIPS32R2, CPU_MIPS32R2 },
   { "m14k",           0, ASE_MCU,		ISA_MIPS32R2, CPU_MIPS32R2 },

@@ -1179,6 +1179,8 @@ if { [istarget mips*-*-vxworks*] } {
     run_dump_test "elf_arch_mips5"
     run_dump_test "elf_arch_mips32"
     run_dump_test "elf_arch_mips32r2"
+    run_dump_test "elf_arch_xburst"
+    run_dump_test "elf_arch_xburst1"
     run_dump_test "elf_arch_mips32r3"
     run_dump_test "elf_arch_mips32r5"
     run_dump_test "elf_arch_mips32r6"
